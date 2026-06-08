@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fofita - Emojis</title>
+    <style>
+        @import url('https://fonts.fontsource.org/files/poppins/latin-400-normal.css');
+        @import url('https://fonts.fontsource.org/files/poppins/latin-700-normal.css');
+        @import url('https://fonts.fontsource.org/files/poppins/latin-900-normal.css');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #fff0f3 0%, #ffe0ec 50%, #ffc2d1 100%);
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .header {
+            margin-top: 40px;
+            text-align: center;
+            animation: floatIn 1s ease-out;
+            z-index: 10;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            color: #e91e8c;
+            text-shadow: 3px 3px 0px #ffb6d9, 6px 6px 15px rgba(233, 30, 140, 0.3);
+            letter-spacing: 4px;
+            position: relative;
+        }
+
+        .header h1::after {
+            content: '✨';
+            position: absolute;
+            right: -40px;
+            top: 5px;
+            font-size: 1.5rem;
+            animation: sparkle 1.5s ease-in-out infinite;
+        }
+
+        .header h1::before {
+            content: '✨';
+            position: absolute;
+            left: -40px;
+            top: 5px;
+            font-size: 1.5rem;
+            animation: sparkle 1.5s ease-in-out infinite 0.5s;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #d63384;
+            margin-top: 5px;
+            font-weight: 700;
+        }
+
+        .emoji-table {
+            margin-top: 50px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            padding: 30px;
+            max-width: 500px;
+            animation: floatIn 1s ease-out 0.3s both;
+            z-index: 10;
+            position: relative;
+        }
+
+        .emoji-btn {
+            width: 100px;
+            height: 100px;
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(145deg, #ff69b4, #ff1493);
+            cursor: pointer;
+            font-size: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(255, 105, 180, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .emoji-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .emoji-btn:hover::before {
+            left: 100%;
+        }
+
+        .emoji-btn:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 15px 35px rgba(255, 105, 180, 0.7);
+        }
+
+        .emoji-btn:active {
+            transform: translateY(0) scale(0.95);
+            box-shadow: 0 4px 15px rgba(255, 105, 180, 0.4);
+        }
+
+        .emoji-btn.playing {
+            animation: pulse 0.5s ease-in-out infinite;
+            background: linear-gradient(145deg, #ff85c8, #ff69b4);
+        }
+
+        .emoji-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .falling-emoji {
+            position: absolute;
+            font-size: 2rem;
+            animation: emojiRain linear forwards;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        @keyframes floatIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes sparkle {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1.3) rotate(20deg); opacity: 0.7; }
+        }
+
+        @keyframes emojiRain {
+            0% { transform: translateY(-50px) rotate(0deg); opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        .hearts-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-heart {
+            position: absolute;
+            color: rgba(255, 182, 203, 0.3);
+            font-size: 1.5rem;
+            animation: floatHeart 8s ease-in-out infinite;
+        }
+
+        @keyframes floatHeart {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.3; }
+            50% { transform: translateY(-30px) rotate(15deg); opacity: 0.6; }
+        }
+
+        @media (max-width: 520px) {
+            .emoji-table { gap: 12px; padding: 15px; }
+            .emoji-btn { width: 75px; height: 75px; font-size: 2.2rem; border-radius: 15px; }
+            .header h1 { font-size: 2.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hearts-bg" id="heartsBg"></div>
+
+    <div class="header">
+        <h1>🌸 Fofita 🌸</h1>
+        <p class="subtitle">¡Toca un botón y que lluevan emojis!</p>
+    </div>
+
+    <div class="emoji-table" id="emojiTable"></div>
+
+    <div class="emoji-overlay" id="emojiOverlay"></div>
+
+    <audio id="audio1" preload="auto" src="https://ia903200.us.archive.org/2/items/nueva-grabacion-6_202604/Nueva%20grabacio%CC%81n%2010.m4a"></audio>
+    <audio id="audio2" preload="auto" src="https://ia903200.us.archive.org/2/items/nueva-grabacion-6_202604/Nueva%20grabacio%CC%81n%202.m4a"></audio>
+    <audio id="audio3" preload="auto" src="https://ia903200.us.archive.org/2/items/nueva-grabacion-6_202604/Nueva%20grabacio%CC%81n%203.m4a"></audio>
+    <audio id="audio4" preload="auto" src="https://ia803200.us.archive.org/2/items/nueva-grabacion-6_202604/Nueva%20grabacio%CC%81n%204.m4a"></audio>
+    <audio id="audio5" preload="auto" src="https://ia903200.us.archive.org/2/items/nueva-grabacion-6_202604/Nueva%20grabacio%CC%81n%205.m4a"></audio>
+    <audio id="audio6" preload="auto" src="https://ia903200.us.archive.org/2/items/nueva-grabacion-6_202604/Nueva%20grabacio%CC%81n%207.m4a"></audio>
+    <audio id="audio7" preload="auto" src="https://ia903200.us.archive.org/2/items/nueva-grabacion-6_202604/Nueva%20grabacio%CC%81n%208.m4a"></audio>
+    <audio id="audio8" preload="auto" src="https://ia903200.us.archive.org/2/items/nueva-grabacion-6_202604/Nueva%20grabacio%CC%81n%208.m4a"></audio>
+
+    <script>
+        var emojis = ['🌸', '💖', '🎀', '🦋', '🌷', '🍓', '💕', '🌺'];
+        var emojiTable = document.getElementById('emojiTable');
+        var emojiOverlay = document.getElementById('emojiOverlay');
+        var audio1 = document.getElementById('audio1');
+        var audio2 = document.getElementById('audio2');
+        var audio3 = document.getElementById('audio3');
+        var audio4 = document.getElementById('audio4');
+        var audio5 = document.getElementById('audio5');
+        var audio6 = document.getElementById('audio6');
+        var audio7 = document.getElementById('audio7');
+        var audio8 = document.getElementById('audio8');
+
+        emojis.forEach(function(emoji, index) {
+            var btn = document.createElement('button');
+            btn.className = 'emoji-btn';
+            btn.textContent = emoji;
+            btn.addEventListener('click', function() {
+                if (index === 0) {
+                    audio1.currentTime = 0;
+                    audio1.play();
+                    btn.classList.add('playing');
+                    audio1.addEventListener('ended', function onEnd() {
+                        btn.classList.remove('playing');
+                        audio1.removeEventListener('ended', onEnd);
+                    });
+                }
+                if (index === 1) {
+                    audio2.currentTime = 0;
+                    audio2.play();
+                    btn.classList.add('playing');
+                    audio2.addEventListener('ended', function onEnd() {
+                        btn.classList.remove('playing');
+                        audio2.removeEventListener('ended', onEnd);
+                    });
+                }
+                if (index === 2) {
+                    audio3.currentTime = 0;
+                    audio3.play();
+                    btn.classList.add('playing');
+                    audio3.addEventListener('ended', function onEnd() {
+                        btn.classList.remove('playing');
+                        audio3.removeEventListener('ended', onEnd);
+                    });
+                }
+                if (index === 3) {
+                    audio4.currentTime = 0;
+                    audio4.play();
+                    btn.classList.add('playing');
+                    audio4.addEventListener('ended', function onEnd() {
+                        btn.classList.remove('playing');
+                        audio4.removeEventListener('ended', onEnd);
+                    });
+                }
+                if (index === 4) {
+                    audio5.currentTime = 0;
+                    audio5.play();
+                    btn.classList.add('playing');
+                    audio5.addEventListener('ended', function onEnd() {
+                        btn.classList.remove('playing');
+                        audio5.removeEventListener('ended', onEnd);
+                    });
+                }
+                if (index === 5) {
+                    audio6.currentTime = 0;
+                    audio6.play();
+                    btn.classList.add('playing');
+                    audio6.addEventListener('ended', function onEnd() {
+                        btn.classList.remove('playing');
+                        audio6.removeEventListener('ended', onEnd);
+                    });
+                }
+                if (index === 6) {
+                    audio7.currentTime = 0;
+                    audio7.play();
+                    btn.classList.add('playing');
+                    audio7.addEventListener('ended', function onEnd() {
+                        btn.classList.remove('playing');
+                        audio7.removeEventListener('ended', onEnd);
+                    });
+                }
+                if (index === 7) {
+                    audio8.currentTime = 0;
+                    audio8.play();
+                    btn.classList.add('playing');
+                    audio8.addEventListener('ended', function onEnd() {
+                        btn.classList.remove('playing');
+                        audio8.removeEventListener('ended', onEnd);
+                    });
+                }
+                rainEmojis(emoji);
+            });
+            emojiTable.appendChild(btn);
+        });
+
+        var heartsBg = document.getElementById('heartsBg');
+        var heartSymbols = ['💗', '💕', '💖', '🩷', '♥'];
+        for (var i = 0; i < 15; i++) {
+            var heart = document.createElement('div');
+            heart.className = 'floating-heart';
+            heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.top = Math.random() * 100 + '%';
+            heart.style.animationDelay = Math.random() * 5 + 's';
+            heart.style.animationDuration = (6 + Math.random() * 6) + 's';
+            heart.style.fontSize = (1 + Math.random() * 1.5) + 'rem';
+            heartsBg.appendChild(heart);
+        }
+
+        function rainEmojis(emoji) {
+            for (var j = 0; j < 80; j++) {
+                (function() {
+                    var el = document.createElement('div');
+                    el.className = 'falling-emoji';
+                    el.textContent = emoji;
+                    el.style.left = Math.random() * 100 + '%';
+                    var dur = (1.5 + Math.random() * 2.5) + 's';
+                    var delay = (Math.random() * 2) + 's';
+                    el.style.animationDuration = dur;
+                    el.style.animationDelay = delay;
+                    el.style.fontSize = (1.5 + Math.random() * 3) + 'rem';
+                    emojiOverlay.appendChild(el);
+
+                    var totalMs = parseFloat(delay) * 1000 + parseFloat(dur) * 1000;
+                    setTimeout(function() {
+                        if (el.parentNode) el.parentNode.removeChild(el);
+                    }, totalMs + 100);
+                })();
+            }
+        }
+    </script>
+</body>
+</html>
+
